@@ -2,17 +2,16 @@ import React, { FC } from 'react'
 import { useHistory } from 'react-router-dom'
 import { List, Typography, Button } from 'antd'
 import { KeyOutlined } from '@ant-design/icons'
-import { connect } from 'react-redux'
-import * as actions from '@/store/actions'
-import { setUserInfo } from '@/assets/js/publicFunc'
+import { selectUserInfo, setUserInfo } from '@/store/slicers/userSlice'
+import { useAppDispatch, useAppSelector } from '@/store/redux-hooks'
 
 const { Text } = Typography
 
-interface Props extends ReduxProps {}
-
-const AuthTest: FC<Props> = ({ storeData: { userInfo }, setStoreData }) => {
+const AuthTest: FC = () => {
+  const userInfo = useAppSelector(selectUserInfo)
   const history = useHistory()
-  const { userName, permission } = userInfo
+  const { username, permission } = userInfo
+  const dispatch = useAppDispatch()
 
   // 切换权限
   const changeAuth = () => {
@@ -58,13 +57,13 @@ const AuthTest: FC<Props> = ({ storeData: { userInfo }, setStoreData }) => {
               }
             ]
     }
-    setUserInfo(newInfo, setStoreData)
+    dispatch(setUserInfo(newInfo))
   }
 
   return (
     <>
       <Text style={{ margin: 20 }}>
-        当前用户：<Text code>{userName}</Text>
+        当前用户：<Text code>{username}</Text>
       </Text>
       <br />
       <Text style={{ margin: 20 }}>
@@ -80,7 +79,7 @@ const AuthTest: FC<Props> = ({ storeData: { userInfo }, setStoreData }) => {
         }
         bordered
         dataSource={permission}
-        renderItem={(item: CommonObjectType<string>) => (
+        renderItem={(item) => (
           <List.Item>
             {item.name} - {item.code}
           </List.Item>
@@ -94,7 +93,4 @@ const AuthTest: FC<Props> = ({ storeData: { userInfo }, setStoreData }) => {
   )
 }
 
-export default connect(
-  (state) => state,
-  actions
-)(AuthTest)
+export default AuthTest
